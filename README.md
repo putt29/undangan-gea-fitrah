@@ -19,6 +19,18 @@ npm run dev                  # http://localhost:3000
 
 Pemeriksaan sebelum deploy: `npx tsc --noEmit`, `npm run lint`, `npm run build`.
 
+## Pratinjau di Netlify
+
+Untuk Deploy Preview yang terhubung ke pull request, push branch ke GitHub dan buka pull request ke `main`. Netlify membangun pratinjaunya dari GitHub.
+
+Untuk draf tanpa pull request, push commit yang ingin diuji ke repositori GitHub yang terhubung. Dari checkout commit tersebut, jalankan perintah ini dengan Netlify CLI yang sudah login dan mendukung `--remote`:
+
+```bash
+npm run deploy:preview -- --site weddding-gea-fitrah
+```
+
+Perintah ini membangun commit di Netlify, bukan file lokal yang belum di-commit atau di-push, dan tidak memublikasikannya ke situs produksi. Gunakan alur ini jika `netlify deploy` lokal gagal pada tahap `Uploading blobs` dengan `MissingBlobsEnvironmentError`: hasil build Next.js sudah dibuat, tetapi pengunggah lokal tidak memiliki konteks Netlify Blobs yang diperlukan.
+
 ## Panduan Supabase (khusus ucapan)
 
 Nama menu bisa sedikit berbeda karena Supabase sering memperbarui dashboard-nya.
