@@ -142,9 +142,9 @@ export function WishesForm({ state }: { state: WishesState }) {
 
 export function WishesList({ wishes }: { wishes: Wish[] }) {
   return (
-    <section className="flow" aria-label="Ucapan dari kerabat" style={{ background: "#fff" }}>
+    <section className="flow" aria-label="Ucapan dari teman dan kerabat" style={{ background: "#fff" }}>
       <div style={{ padding: `${cq(6)} ${cq(30)} ${cq(44)}`, color: "#640a0b" }}>
-        <h3 style={{ fontStyle: "italic", fontSize: cq(19) }}>Ucapan dari kerabat ({wishes.length})</h3>
+        <h3 style={{ fontStyle: "italic", fontSize: cq(19) }}>Ucapan dari teman dan kerabat ({wishes.length})</h3>
         {wishes.length === 0 ? (
           <p style={{ fontSize: cq(13), marginTop: cq(6) }}>Belum ada ucapan. Jadilah yang pertama menuliskannya.</p>
         ) : (
