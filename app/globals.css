@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+
+html { background: #efb3c6; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; color: #4a1520; -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; }
+
+/* Kolom undangan tetap vertikal; di desktop berada di tengah layar. */
+.paper { position: relative; max-width: 430px; min-height: 100svh; margin-inline: auto; overflow-x: clip; background: #fbdde6; box-shadow: 0 0 60px rgba(90, 6, 20, 0.35); }
+.stage { position: relative; width: 100%; overflow: hidden; isolation: isolate; container-type: inline-size; }
+.fld:focus-within { box-shadow: 0 0 0 2px #640a0b; border-radius: 6px; }
+.flow { position: relative; overflow: hidden; container-type: inline-size; }
+.layer { position: absolute; pointer-events: none; user-select: none; }
+.tbox { position: absolute; }
+
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid #640a0b; outline-offset: 3px; }
+
+/* Kanvas Canva diekspor 2x dari SVG agar detail tipografi tetap tajam. */
+.invitation-design { position: relative; width: 100%; container-type: inline-size; }
+.invitation-design > img { display: block; width: 100%; height: auto; }
