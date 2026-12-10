@@ -36,7 +36,7 @@ export function Invitation() {
       player.play().catch(() => {});
     }
     window.scrollTo(0, 0);
-    window.setTimeout(() => setShowCover(false), 2200);
+    window.setTimeout(() => setShowCover(false), 3100);
   }, [phase]);
 
   const toggle = () => {
