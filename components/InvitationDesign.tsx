@@ -1,4 +1,4 @@
-"use client";
+ "use client";
 
 import Image from "next/image";
 import { motion } from "motion/react";
@@ -8,9 +8,24 @@ import { useToast } from "@/components/ui/toast";
 import { useWishes, WishesForm, WishesList } from "@/components/sections/Wishes";
 
 const DESIGN_WIDTH = 360;
-const DESIGN_HEIGHT = 5751;
+const DESIGN_HEIGHT = 6279;
 const COUNTDOWN_TARGET = new Date(invitation.eventDateTime).getTime();
-const COUNTDOWN_CENTERS = [63, 141, 219, 297];
+const COUNTDOWN_CENTERS = [51, 138, 229, 316] as const;
+
+const HOME_ADDRESS_RECTS = [
+  { x: 72, y: 4808, width: 216, height: 105 },
+  { x: 72, y: 4927, width: 216, height: 119 },
+] as const;
+
+const ACCOUNT_CARD_RECTS = [
+  { x: 80, y: 5202, width: 200, height: 132 },
+  { x: 80, y: 5360, width: 200, height: 132 },
+] as const;
+
+const ACCOUNT_COPY_LABEL_RECTS = [
+  { x: 90, y: 5335, width: 180, height: 22 },
+  { x: 90, y: 5493, width: 180, height: 24 },
+] as const;
 
 function designRect(x: number, y: number, width: number, height: number): CSSProperties {
   return {
@@ -48,11 +63,11 @@ function CountdownNumbers() {
         <span
           key={center}
           style={{
-            ...designRect(center - 39, 1545, 78, 41),
+            ...designRect(center - 36, 2704, 72, 43),
             display: "grid",
             placeItems: "center",
             color: "#fff",
-            fontSize: "9.167cqw",
+            fontSize: "8.5cqw",
             fontStyle: "italic",
             fontWeight: 500,
             lineHeight: 1,
@@ -98,7 +113,7 @@ export function InvitationDesign() {
     show((await copyText(number)) ? "Nomor rekening berhasil disalin." : "Nomor rekening gagal disalin. Silakan salin secara manual.");
   }
 
-  async function copyAddress(label: string, address: string) {
+  async function copyHomeAddress(address: string, label: string) {
     show((await copyText(address)) ? `Alamat ${label} berhasil disalin.` : `Alamat ${label} gagal disalin. Silakan salin secara manual.`);
   }
 
@@ -109,7 +124,7 @@ export function InvitationDesign() {
           src="/img/canva-invitation.webp"
           alt="Desain undangan pernikahan Gea dan Fitrah"
           width={720}
-          height={11502}
+          height={12558}
           priority
           unoptimized
           draggable={false}
@@ -131,59 +146,58 @@ export function InvitationDesign() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Buka Google Maps menuju ${invitation.location.name}`}
-          className="absolute z-20 block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#640a0b]"
-          style={designRect(96, 3524, 168, 86)}
+          className="absolute z-20 block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#640a0b]"
+          style={designRect(101, 3334, 158, 72)}
         />
 
-        {invitation.homeAddresses.map((home, index) => (
-          <button
-            key={home.label}
-            type="button"
-            onClick={() => void copyAddress(home.label, home.address)}
-            aria-label={`Salin alamat ${home.label}`}
-            title={`Klik untuk menyalin alamat ${home.label}`}
-            className="absolute z-20 block cursor-pointer rounded-md bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#640a0b]"
-            style={{
-              ...designRect(58, index === 0 ? 4300 : 4440, 244, index === 0 ? 64 : 108),
-              border: 0,
-              padding: 0,
-              background: "transparent",
-            }}
-          />
-        ))}
+        {invitation.homeAddresses.map((home, index) => {
+          const rect = HOME_ADDRESS_RECTS[index] ?? HOME_ADDRESS_RECTS[0];
+          return (
+            <button
+              key={home.label}
+              type="button"
+              onClick={() => void copyHomeAddress(home.address, home.label)}
+              aria-label={`Salin alamat ${home.label}`}
+              title={`Salin alamat ${home.label}`}
+              className="absolute z-20 block cursor-pointer rounded-lg bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#640a0b]"
+              style={{ ...designRect(rect.x, rect.y, rect.width, rect.height), border: 0, padding: 0, background: "transparent" }}
+            />
+          );
+        })}
 
-        {accounts.map((account, index) => (
-          <button
-            key={account.bank}
-            type="button"
-            onClick={() => void copyAccount(account.number)}
-            aria-label={`Salin nomor rekening ${account.bank} atas nama ${account.holder}`}
-            title={`Salin rekening ${account.bank}`}
-            className="absolute z-20 block cursor-pointer rounded-xl bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#640a0b]"
-            style={{ ...designRect(100, index === 0 ? 4712 : 4865, 160, 50), border: 0, padding: 0, background: "transparent" }}
-          />
-        ))}
-
-        {accounts.map((account, index) => (
-          <button
-            key={`${account.bank}-copy-label`}
-            type="button"
-            onClick={() => void copyAccount(account.number)}
-            aria-label={`Salin nomor rekening ${account.bank}`}
-            className="absolute z-20 grid cursor-pointer place-items-center rounded-md bg-transparent font-semibold italic text-[#640a0b] underline decoration-[#640a0b]/50 underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#640a0b]"
-            style={{
-              ...designRect(88, index === 0 ? 4788 : 4952, 184, 24),
-              border: 0,
-              padding: 0,
-              background: "transparent",
-              fontFamily: '"Cormorant Garamond", Georgia, serif',
-              fontSize: "3.1cqw",
-              lineHeight: 1,
-            }}
-          >
-            Salin No. Rekening
-          </button>
-        ))}
+        {accounts.map((account, index) => {
+          const card = ACCOUNT_CARD_RECTS[index] ?? ACCOUNT_CARD_RECTS[0];
+          const label = ACCOUNT_COPY_LABEL_RECTS[index] ?? ACCOUNT_COPY_LABEL_RECTS[0];
+          return (
+            <div key={account.bank} className="contents">
+              <button
+                type="button"
+                onClick={() => void copyAccount(account.number)}
+                aria-label={`Salin nomor rekening ${account.bank} atas nama ${account.holder}`}
+                title={`Salin rekening ${account.bank}`}
+                className="absolute z-20 block cursor-pointer rounded-xl bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#640a0b]"
+                style={{ ...designRect(card.x, card.y, card.width, card.height), border: 0, padding: 0, background: "transparent" }}
+              />
+              <button
+                type="button"
+                onClick={() => void copyAccount(account.number)}
+                aria-label={`Salin nomor rekening ${account.bank}`}
+                className="absolute z-20 grid cursor-pointer place-items-center bg-transparent text-[#640a0b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#640a0b]"
+                style={{
+                  ...designRect(label.x, label.y, label.width, label.height),
+                  border: 0,
+                  padding: 0,
+                  background: "transparent",
+                  fontSize: "3.2cqw",
+                  lineHeight: 1,
+                  fontStyle: "italic",
+                }}
+              >
+                Salin No. Rekening
+              </button>
+            </div>
+          );
+        })}
 
         <WishesForm state={wishState} />
         {node}

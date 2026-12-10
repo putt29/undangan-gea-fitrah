@@ -18,13 +18,13 @@ export type WishesState = {
   submit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 };
 
-// Koordinat mengikuti hasil ekspor SVG Canva, berukuran 360 x 5751.
+// Koordinat mengikuti hasil ekspor SVG Canva, berukuran 360 x 6279.
 const fieldRect = (x: number, y: number, width: number, height: number): CSSProperties => ({
   position: "absolute",
   left: `${(x / 360) * 100}%`,
-  top: `${(y / 5751) * 100}%`,
+  top: `${(y / 6279) * 100}%`,
   width: `${(width / 360) * 100}%`,
-  height: `${(height / 5751) * 100}%`,
+  height: `${(height / 6279) * 100}%`,
 });
 
 const fieldStyle: CSSProperties = {
@@ -105,7 +105,7 @@ export function WishesForm({ state }: { state: WishesState }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-30" aria-label="Formulir ucapan">
       <form onSubmit={state.submit} noValidate className="absolute inset-0 pointer-events-none">
-        <div className="pointer-events-auto" style={{ ...fieldRect(59, 5314, 242, 42), ...invalidStyle(state.invalid.name) }}>
+        <div className="pointer-events-auto" style={{ ...fieldRect(59, 5845, 242, 42), ...invalidStyle(state.invalid.name) }}>
           <input
             aria-label="Nama"
             autoComplete="name"
@@ -117,7 +117,7 @@ export function WishesForm({ state }: { state: WishesState }) {
             style={{ ...fieldStyle, padding: `0 ${cq(10)}` }}
           />
         </div>
-        <div className="pointer-events-auto" style={{ ...fieldRect(59, 5382, 242, 70), ...invalidStyle(state.invalid.message) }}>
+        <div className="pointer-events-auto" style={{ ...fieldRect(59, 5919, 242, 60), ...invalidStyle(state.invalid.message) }}>
           <textarea
             aria-label="Ucapan"
             value={state.message}
@@ -133,7 +133,7 @@ export function WishesForm({ state }: { state: WishesState }) {
           disabled={state.sending}
           aria-label="Kirim ucapan"
           className="pointer-events-auto block active:opacity-80 disabled:cursor-wait"
-          style={{ ...fieldRect(59, 5470, 242, 36), border: 0, borderRadius: cq(5), background: "transparent", color: "transparent" }}
+          style={{ ...fieldRect(59, 6004, 242, 39), border: 0, borderRadius: cq(5), background: "transparent", color: "transparent" }}
         />
       </form>
     </div>

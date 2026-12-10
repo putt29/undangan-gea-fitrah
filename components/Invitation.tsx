@@ -25,7 +25,16 @@ export function Invitation() {
   const open = useCallback(() => {
     if (phase !== "closed") return;
     setPhase("opening");
-    audio.current?.play().catch(() => {});
+    const player = audio.current;
+    if (player) {
+      // Mulai dari detik pertama file audio, bukan melanjutkan posisi seek sebelumnya.
+      try {
+        player.currentTime = 0;
+      } catch {
+        // Jika metadata belum tersedia, elemen audio yang baru dibuat tetap mulai dari 0.
+      }
+      player.play().catch(() => {});
+    }
     window.scrollTo(0, 0);
     window.setTimeout(() => setShowCover(false), 2200);
   }, [phase]);
@@ -39,7 +48,7 @@ export function Invitation() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <audio ref={audio} src={invitation.musicSrc} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <audio ref={audio} src={invitation.musicSrc} loop preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
       <main className="paper" inert={phase !== "open"}>
         <InvitationDesign />
       </main>
