@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { invitation } from "@/lib/config";
 import { useToast } from "@/components/ui/toast";
 import { useWishes, WishesForm, WishesList } from "@/components/sections/Wishes";
@@ -108,6 +108,31 @@ export function InvitationDesign() {
   const { show, node } = useToast();
   const wishState = useWishes(show);
   const accounts = invitation.gift.accounts;
+  const nameCardViewportRef = useRef<HTMLDivElement>(null);
+  const [nameCardPulledOut, setNameCardPulledOut] = useState(false);
+
+  useEffect(() => {
+    const target = nameCardViewportRef.current;
+    if (!target) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setNameCardPulledOut(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNameCardPulledOut(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.16 },
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   async function copyAccount(number: string) {
     show((await copyText(number)) ? "Nomor rekening berhasil disalin." : "Nomor rekening gagal disalin. Silakan salin secara manual.");
@@ -138,6 +163,48 @@ export function InvitationDesign() {
           {invitation.homeAddresses.map((home) => `${home.label}: ${home.address}`).join(". ")}
           {accounts.map((account) => `${account.bank}: ${account.display}, atas nama ${account.holder}`).join(". ")}
         </p>
+
+        {/* Kartu nama mempelai ditarik naik dari balik amplop saat section masuk viewport. */}
+        <div
+          ref={nameCardViewportRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute z-20 overflow-hidden"
+          style={designRect(15, 895, 330, 405)}
+        >
+          <motion.div
+            className="absolute inset-0"
+            initial={{ y: "84%" }}
+            animate={{ y: nameCardPulledOut ? "0%" : "84%" }}
+            transition={{ duration: 1.65, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Image
+              src="/img/name-card.webp"
+              alt=""
+              fill
+              sizes="330px"
+              draggable={false}
+              unoptimized
+              style={{ objectFit: "contain" }}
+            />
+          </motion.div>
+        </div>
+
+        {/* Lapisan depan amplop menutupi bagian bawah kartu; bunganya tetap pada desain dasar. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute z-30"
+          style={designRect(22.3, 1135.4, 318.1, 155.3)}
+        >
+          <Image
+            src="/img/envelope-front-top.webp"
+            alt=""
+            fill
+            sizes="318px"
+            draggable={false}
+            unoptimized
+            style={{ objectFit: "fill" }}
+          />
+        </div>
 
         <CountdownNumbers />
 
