@@ -20,14 +20,29 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
       <div className="absolute left-1/2 top-1/2" style={{ width: SIZE, aspectRatio: "360 / 362", translate: "-50% -50%", perspective: 1400 }}>
         {/* bagian dalam amplop yang terlihat saat flap terbuka */}
         <div className="absolute" style={{ ...BOX, clipPath: FLAP, background: "#350309" }} />
-        {/* kartu nama yang naik dari dalam amplop */}
+        {/* Halaman doa pembuka yang keluar dari amplop, bukan kartu nama mempelai. */}
         <motion.div
           className="absolute"
-          style={{ left: "32%", width: "36%", top: "16%", height: "65%" }}
-          animate={{ y: opening ? "-22%" : "0%" }}
+          style={{
+            left: "25%",
+            width: "50%",
+            top: "4%",
+            height: "92.2%",
+            background: "#fff",
+            border: "1px solid rgba(104, 18, 35, 0.12)",
+            boxShadow: "0 9px 22px rgba(30, 0, 8, 0.2)",
+          }}
+          animate={{ y: opening ? "-38%" : "0%" }}
           transition={{ duration: 1.5, delay: opening ? 0.8 : 0, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Image src="/img/v/nameCard.webp" alt="" fill sizes="300px" style={{ objectFit: "contain" }} />
+          <Image
+            src="/img/opening-prayer.webp"
+            alt="Halaman doa pembuka dengan basmalah dan QS. Ar-Rum ayat 21"
+            fill
+            sizes="(max-width: 620px) 50vw, 310px"
+            draggable={false}
+            style={{ objectFit: "fill" }}
+          />
         </motion.div>
         {/* badan amplop */}
         <div className="absolute" style={{ ...BOX, clipPath: BODY }}>
