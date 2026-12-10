@@ -17,56 +17,54 @@ const CONTAINER_HEIGHT_RATIO = 362 / 360;
 const PAGE_HEIGHT = (0.5 * PRAYER_HEIGHT_RATIO) / CONTAINER_HEIGHT_RATIO;
 const PAGE_TOP = (1 - PAGE_HEIGHT) / 2;
 
+const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
+
 export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pageControls = useAnimationControls();
-  const [zooming, setZooming] = useState(false);
-  const [zoomMetrics, setZoomMetrics] = useState({ extractY: -120, zoomY: 0, zoomScale: 2 });
+  const [pageInFront, setPageInFront] = useState(false);
 
-  // Hitung ukuran zoom dari ukuran kontainer amplop yang benar-benar dirender.
-  // Saat selesai, halaman doa memiliki lebar 100vw dan posisi atas tepat di y=0,
-  // sama persis dengan halaman pertama pada desain undangan di belakangnya.
-  useEffect(() => {
-    const measure = () => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (!rect || rect.width <= 0) return;
-      const pageHeight = window.innerWidth * PRAYER_HEIGHT_RATIO;
-      setZoomMetrics({
-        extractY: -(rect.height * PAGE_HEIGHT * 0.34),
-        zoomY: (pageHeight - window.innerHeight) / 2,
-        zoomScale: window.innerWidth / (rect.width * 0.5),
-      });
-    };
-
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-
-  // Urutan animasi: kertas ditarik keluar, lalu zoom menuju ukuran halaman penuh.
   useEffect(() => {
     let cancelled = false;
 
     if (!opening) {
+      setPageInFront(false);
       pageControls.set({ y: 0, scale: 1, opacity: 1 });
-      setZooming(false);
       return;
     }
 
     const animatePage = async () => {
+      // Beri waktu flap hampir terbuka sebelum halaman keluar, agar bagian atasnya
+      // tidak tertutup oleh flap maupun badan amplop.
+      await wait(1550);
+      if (cancelled) return;
+
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
+
+      const basePageHeight = rect.height * PAGE_HEIGHT;
+      const finalScale = window.innerWidth / (rect.width * 0.5);
+      // Halaman keluar sedikit lebih besar, lalu langsung zoom-out ke ukuran pas layar.
+      const emergeScale = finalScale * 1.08;
+      // Dengan titik transform di tengah, nilai y ini menjaga tepi atas halaman
+      // tepat di dalam viewport sepanjang tahap zoom-out (tidak terpotong).
+      const emergeY = (basePageHeight * emergeScale - window.innerHeight) / 2;
+      const finalY = (basePageHeight * finalScale - window.innerHeight) / 2;
+
+      // Naikkan halaman ke lapisan terdepan sebelum bergerak melewati amplop.
+      setPageInFront(true);
       await pageControls.start({
-        y: zoomMetrics.extractY,
-        transition: { delay: 0.65, duration: 1.05, ease: [0.22, 1, 0.36, 1] },
+        y: emergeY,
+        scale: emergeScale,
+        transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
       });
       if (cancelled) return;
 
-      // Setelah kertas keluar dari mulut amplop, naikkan lapisannya di atas amplop
-      // agar gerakan membesar tidak tertutup flap maupun badan amplop.
-      setZooming(true);
+      // Zoom-out cepat dan halus dari halaman yang sedikit oversized ke ukuran final.
       await pageControls.start({
-        y: zoomMetrics.zoomY,
-        scale: zoomMetrics.zoomScale,
-        transition: { duration: 1.1, ease: [0.16, 1, 0.3, 1] },
+        y: finalY,
+        scale: finalScale,
+        transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
       });
     };
 
@@ -74,14 +72,12 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
     return () => {
       cancelled = true;
     };
-  }, [opening, pageControls, zoomMetrics]);
+  }, [opening, pageControls]);
 
   return (
     <motion.div
       className="fixed inset-0 z-50 overflow-hidden"
       style={{ background: "radial-gradient(120% 90% at 50% 42%, #6a0716 0%, #4d0310 100%)" }}
-      // Fade membuka transisi ke halaman utama. Gambar doa yang membesar di atas
-      // identik dengan bagian paling atas desain utama, sehingga perpindahannya mulus.
       exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } }}
     >
       <div
@@ -92,7 +88,7 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
         {/* bagian dalam amplop yang terlihat saat flap terbuka */}
         <div className="absolute" style={{ ...BOX, clipPath: FLAP, background: "#350309" }} />
 
-        {/* Halaman doa keluar dari amplop, lalu zoom hingga sama dengan halaman pertama. */}
+        {/* Halaman doa keluar utuh, lalu zoom-out hingga pas dengan layar. */}
         <motion.div
           className="absolute"
           animate={pageControls}
@@ -101,11 +97,12 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
             width: "50%",
             top: `${PAGE_TOP * 100}%`,
             height: `${PAGE_HEIGHT * 100}%`,
-            zIndex: zooming ? 60 : 0,
+            zIndex: pageInFront ? 60 : 0,
             transformOrigin: "50% 50%",
             background: "#fff",
             border: "1px solid rgba(104, 18, 35, 0.12)",
-            boxShadow: zooming ? "0 0 0 rgba(30, 0, 8, 0)" : "0 9px 22px rgba(30, 0, 8, 0.2)",
+            boxShadow: pageInFront ? "0 12px 28px rgba(30, 0, 8, 0.18)" : "0 9px 22px rgba(30, 0, 8, 0.2)",
+            willChange: opening ? "transform" : "auto",
           }}
         >
           <Image
