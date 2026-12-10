@@ -27,18 +27,19 @@ export function Invitation() {
     setPhase("opening");
     const player = audio.current;
     if (player) {
-      // Mulai dari detik pertama file audio, bukan melanjutkan posisi seek sebelumnya.
       try {
         player.currentTime = 0;
       } catch {
-        // Jika metadata belum tersedia, elemen audio yang baru dibuat tetap mulai dari 0.
+        // Jika metadata belum siap, audio tetap mulai dari awal saat diputar.
       }
       player.play().catch(() => {});
     }
     window.scrollTo(0, 0);
-    // 1,9s flap + 50ms jeda lapisan + 1,25s halaman keluar + 0,9s zoom-out + buffer.
-    window.setTimeout(() => setShowCover(false), 4400);
   }, [phase]);
+
+  const finishOpening = useCallback(() => {
+    setShowCover(false);
+  }, []);
 
   const toggle = () => {
     const currentAudio = audio.current;
@@ -55,7 +56,9 @@ export function Invitation() {
       </main>
       {phase !== "closed" && <MusicButton playing={playing} onToggle={toggle} />}
       <AnimatePresence onExitComplete={() => setPhase("open")}>
-        {showCover && <Cover key="cover" opening={phase === "opening"} onOpen={open} />}
+        {showCover && (
+          <Cover key="cover" opening={phase === "opening"} onOpen={open} onComplete={finishOpening} />
+        )}
       </AnimatePresence>
     </MotionConfig>
   );

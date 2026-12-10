@@ -4,92 +4,107 @@ import Image from "next/image";
 import { motion, useAnimationControls } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-// Garis lipatan flap diukur dari gambar amplop: sudut atas di 16,5% dan ujung V di 61,4% tinggi.
+// Geometri flap dan badan amplop mengikuti aset cover-envelope.webp.
 const FLAP = "polygon(0 0,100% 0,100% 16.5%,50% 61.4%,0 16.5%)";
 const BODY = "polygon(0 16.5%,50% 61.4%,100% 16.5%,100% 100%,0 100%)";
-// Gambar amplop pada desain lebih lebar dari kanvas (x -92, lebar 509 dari 360).
 const BOX = { left: "-25.56%", width: "141.39%", top: 0, height: "99.72%" } as const;
 const SIZE = "min(100vw, 100svh * 0.98, 620px)";
-const PRAYER_WIDTH = 720;
-const PRAYER_HEIGHT = 1335;
-const PRAYER_HEIGHT_RATIO = PRAYER_HEIGHT / PRAYER_WIDTH;
-const CONTAINER_HEIGHT_RATIO = 362 / 360;
-const PAGE_HEIGHT = (0.5 * PRAYER_HEIGHT_RATIO) / CONTAINER_HEIGHT_RATIO;
+
+// opening-prayer.webp berukuran 720 x 1335 px.
+const PRAYER_RATIO = 1335 / 720;
+const CONTAINER_RATIO = 362 / 360;
+const PAGE_HEIGHT = (0.5 * PRAYER_RATIO) / CONTAINER_RATIO;
 const PAGE_TOP = (1 - PAGE_HEIGHT) / 2;
 
-const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+const nextPaint = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
-export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
+type CoverProps = {
+  opening: boolean;
+  onOpen: () => void;
+  onComplete: () => void;
+};
+
+export function Cover({ opening, onOpen, onComplete }: CoverProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pageControls = useAnimationControls();
-  const [pageInFront, setPageInFront] = useState(false);
+  const [pageAboveEnvelope, setPageAboveEnvelope] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    let startTimer: number | undefined;
 
     if (!opening) {
-      setPageInFront(false);
+      setPageAboveEnvelope(false);
       pageControls.set({ y: 0, scale: 1, opacity: 1 });
       return;
     }
 
-    const animatePage = async () => {
-      // Biarkan flap selesai terbuka (durasi flap 1,8 detik) sebelum kertas bergerak.
-      await wait(1900);
+    const revealPage = async () => {
+      // Tunggu flap selesai membuka sebelum kertas mulai ditarik.
+      await wait(1850);
       if (cancelled) return;
 
       const rect = containerRef.current?.getBoundingClientRect();
       if (!rect || rect.width <= 0 || rect.height <= 0) return;
 
-      const basePageWidth = rect.width * 0.5;
-      const basePageHeight = rect.height * PAGE_HEIGHT;
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const baseTop = rect.top + rect.height * PAGE_TOP;
+      const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const pageWidth = rect.width * 0.5;
+      const pageHeight = rect.height * PAGE_HEIGHT;
+      const pageTopOnScreen = rect.top + rect.height * PAGE_TOP;
 
-      // Ukuran akhir mempertimbangkan lebar DAN tinggi viewport agar seluruh halaman terlihat.
-      const fitScale = Math.min(
-        (viewportWidth * 0.92) / basePageWidth,
-        (viewportHeight * 0.92) / basePageHeight,
+      // Tahap tarik: halaman dibawa ke ukuran fokus yang hampir memenuhi layar,
+      // tetapi masih menyisakan ruang aman agar keempat tepinya terlihat utuh.
+      const pullScale = Math.min(
+        (viewportWidth * 0.98) / pageWidth,
+        (viewportHeight * 0.92) / pageHeight,
       );
+      const pulledTop = (viewportHeight - pageHeight * pullScale) / 2;
+      const pullY = pulledTop - pageTopOnScreen;
 
-      // Saat kertas keluar, ia sedikit lebih besar. Sesudah seluruh halaman terlihat,
-      // kertas melakukan zoom-out ke ukuran pas layar.
-      const emergeScale = fitScale * 1.06;
-      const emergeTop = Math.max(12, (viewportHeight - basePageHeight * emergeScale) / 2);
-      const emergeY = emergeTop - baseTop;
-      const finalTop = (viewportHeight - basePageHeight * fitScale) / 2;
-      const finalY = finalTop - baseTop;
+      // Tahap akhir: zoom-out ke ukuran yang lebih lega dan pas di layar.
+      const fitScale = Math.min(
+        (viewportWidth * 0.9) / pageWidth,
+        (viewportHeight * 0.84) / pageHeight,
+      );
+      const fittedTop = (viewportHeight - pageHeight * fitScale) / 2;
+      const fitY = fittedTop - pageTopOnScreen;
 
-      // Letakkan halaman di atas flap dan badan amplop SEBELUM kertas bergerak.
-      // Ini mencegah bagian atas halaman tertutup/cropped oleh lapisan amplop.
-      setPageInFront(true);
-      await wait(50);
+      // Letakkan seluruh lembar di depan flap dan badan amplop SEBELUM bergerak.
+      // Tidak ada clip-path/overflow pada halaman, sehingga tepi atas tidak terpotong.
+      setPageAboveEnvelope(true);
+      await nextPaint();
       if (cancelled) return;
 
-      // TAHAP 1: kertas ditarik keluar dari amplop. Seluruh sisi atas tetap berada
-      // di dalam viewport; transform-origin di atas menjaga tepi atas tidak terpotong.
+      // 1) Kertas ditarik naik dari posisi amplop sambil membesar ke ukuran fokus.
       await pageControls.start({
-        y: emergeY,
-        scale: emergeScale,
-        transition: { duration: 1.25, ease: [0.22, 1, 0.36, 1] },
+        y: pullY,
+        scale: pullScale,
+        opacity: 1,
+        transition: { duration: 1.55, ease: [0.22, 1, 0.36, 1] },
       });
       if (cancelled) return;
 
-      // TAHAP 2: setelah halaman keluar sepenuhnya, zoom-out ke ukuran yang pas
-      // dengan layar. Seluruh halaman tetap utuh dan terpusat.
+      // 2) Setelah kertas benar-benar keluar, lakukan zoom-out ke ukuran final.
       await pageControls.start({
-        y: finalY,
+        y: fitY,
         scale: fitScale,
-        transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+        transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
       });
+      if (cancelled) return;
+
+      await wait(180);
+      if (!cancelled) onComplete();
     };
 
-    void animatePage();
+    startTimer = window.setTimeout(() => void revealPage(), 0);
     return () => {
       cancelled = true;
+      if (startTimer !== undefined) window.clearTimeout(startTimer);
     };
-  }, [opening, pageControls]);
+  }, [opening, onComplete, pageControls]);
 
   return (
     <motion.div
@@ -100,12 +115,22 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
       <div
         ref={containerRef}
         className="absolute left-1/2 top-1/2"
-        style={{ width: SIZE, aspectRatio: "360 / 362", translate: "-50% -50%", perspective: 1400 }}
+        style={{
+          width: SIZE,
+          aspectRatio: "360 / 362",
+          translate: "-50% -50%",
+          perspective: 1400,
+          // Sedikit lebih rendah memberi ruang gerak ke atas saat kertas ditarik.
+          marginTop: "min(8svh, 56px)",
+        }}
       >
-        {/* bagian dalam amplop yang terlihat saat flap terbuka */}
-        <div className="absolute" style={{ ...BOX, clipPath: FLAP, background: "#350309" }} />
+        {/* Bagian dalam amplop. */}
+        <div
+          className="absolute"
+          style={{ ...BOX, clipPath: FLAP, background: "#350309", zIndex: 1 }}
+        />
 
-        {/* Halaman doa: muncul di depan lapisan amplop, keluar utuh, lalu zoom-out. */}
+        {/* Halaman doa berada di lapisan terdepan saat fase penarikan. */}
         <motion.div
           className="absolute"
           animate={pageControls}
@@ -114,11 +139,13 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
             width: "50%",
             top: `${PAGE_TOP * 100}%`,
             height: `${PAGE_HEIGHT * 100}%`,
-            zIndex: pageInFront ? 60 : 0,
+            zIndex: pageAboveEnvelope ? 100 : 0,
             transformOrigin: "50% 0%",
             background: "#fff",
             border: "1px solid rgba(104, 18, 35, 0.12)",
-            boxShadow: pageInFront ? "0 12px 28px rgba(30, 0, 8, 0.18)" : "0 9px 22px rgba(30, 0, 8, 0.2)",
+            boxShadow: pageAboveEnvelope
+              ? "0 12px 28px rgba(30, 0, 8, 0.18)"
+              : "0 9px 22px rgba(30, 0, 8, 0.2)",
             willChange: opening ? "transform" : "auto",
           }}
         >
@@ -126,26 +153,41 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
             src="/img/opening-prayer.webp"
             alt="Halaman doa pembuka dengan basmalah dan QS. Ar-Rum ayat 21"
             fill
+            priority
             sizes="100vw"
             draggable={false}
             style={{ objectFit: "fill" }}
           />
         </motion.div>
 
-        {/* badan amplop */}
-        <div className="absolute" style={{ ...BOX, clipPath: BODY }}>
-          <Image src="/img/cover-envelope.webp" alt="" fill priority sizes="(max-width: 620px) 141vw, 876px" style={{ objectFit: "fill" }} />
+        {/* Badan amplop berada di bawah halaman ketika kertas ditarik. */}
+        <div className="absolute" style={{ ...BOX, clipPath: BODY, zIndex: 20 }}>
+          <Image
+            src="/img/cover-envelope.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 620px) 141vw, 876px"
+            style={{ objectFit: "fill" }}
+          />
         </div>
 
-        {/* flap: sisi depan membawa segel dan inisial, sisi belakang berupa bagian dalam flap */}
+        {/* Flap bergerak lebih dahulu; halaman mengambil lapisan depan setelah flap terbuka. */}
         <motion.div
           className="absolute"
-          style={{ ...BOX, transformOrigin: "50% 0", transformStyle: "preserve-3d" }}
+          style={{ ...BOX, zIndex: 30, transformOrigin: "50% 0", transformStyle: "preserve-3d" }}
           animate={{ rotateX: opening ? -180 : 0 }}
           transition={{ duration: 1.8, ease: [0.45, 0, 0.2, 1] }}
         >
           <div className="absolute inset-0" style={{ clipPath: FLAP, backfaceVisibility: "hidden" }}>
-            <Image src="/img/cover-envelope.webp" alt="" fill priority sizes="(max-width: 620px) 141vw, 876px" style={{ objectFit: "fill" }} />
+            <Image
+              src="/img/cover-envelope.webp"
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 620px) 141vw, 876px"
+              style={{ objectFit: "fill" }}
+            />
           </div>
           <div className="absolute inset-0" style={{ backfaceVisibility: "hidden" }}>
             <div className="absolute" style={{ left: "39.21%", top: "26.57%", width: "25.34%", height: "15.22%" }}>
@@ -160,7 +202,10 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
               <Image src="/img/wax-seal.webp" alt="" fill priority sizes="140px" style={{ objectFit: "contain" }} />
             </motion.div>
           </div>
-          <div className="absolute inset-0" style={{ clipPath: FLAP, transform: "rotateY(180deg)", backfaceVisibility: "hidden", background: "linear-gradient(#4a0610,#3a050d)" }} />
+          <div
+            className="absolute inset-0"
+            style={{ clipPath: FLAP, transform: "rotateY(180deg)", backfaceVisibility: "hidden", background: "linear-gradient(#4a0610,#3a050d)" }}
+          />
         </motion.div>
 
         <motion.p
@@ -172,6 +217,7 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
           Ketuk untuk membuka undangan
         </motion.p>
       </div>
+
       <button type="button" onClick={onOpen} aria-label="Buka undangan" className="absolute inset-0 z-10 cursor-pointer" />
     </motion.div>
   );
