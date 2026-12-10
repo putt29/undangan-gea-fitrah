@@ -34,37 +34,54 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
     }
 
     const animatePage = async () => {
-      // Beri waktu flap hampir terbuka sebelum halaman keluar, agar bagian atasnya
-      // tidak tertutup oleh flap maupun badan amplop.
-      await wait(1550);
+      // Biarkan flap selesai terbuka (durasi flap 1,8 detik) sebelum kertas bergerak.
+      await wait(1900);
       if (cancelled) return;
 
       const rect = containerRef.current?.getBoundingClientRect();
       if (!rect || rect.width <= 0 || rect.height <= 0) return;
 
+      const basePageWidth = rect.width * 0.5;
       const basePageHeight = rect.height * PAGE_HEIGHT;
-      const finalScale = window.innerWidth / (rect.width * 0.5);
-      // Halaman keluar sedikit lebih besar, lalu langsung zoom-out ke ukuran pas layar.
-      const emergeScale = finalScale * 1.08;
-      // Dengan titik transform di tengah, nilai y ini menjaga tepi atas halaman
-      // tepat di dalam viewport sepanjang tahap zoom-out (tidak terpotong).
-      const emergeY = (basePageHeight * emergeScale - window.innerHeight) / 2;
-      const finalY = (basePageHeight * finalScale - window.innerHeight) / 2;
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      const baseTop = rect.top + rect.height * PAGE_TOP;
 
-      // Naikkan halaman ke lapisan terdepan sebelum bergerak melewati amplop.
+      // Ukuran akhir mempertimbangkan lebar DAN tinggi viewport agar seluruh halaman terlihat.
+      const fitScale = Math.min(
+        (viewportWidth * 0.92) / basePageWidth,
+        (viewportHeight * 0.92) / basePageHeight,
+      );
+
+      // Saat kertas keluar, ia sedikit lebih besar. Sesudah seluruh halaman terlihat,
+      // kertas melakukan zoom-out ke ukuran pas layar.
+      const emergeScale = fitScale * 1.06;
+      const emergeTop = Math.max(12, (viewportHeight - basePageHeight * emergeScale) / 2);
+      const emergeY = emergeTop - baseTop;
+      const finalTop = (viewportHeight - basePageHeight * fitScale) / 2;
+      const finalY = finalTop - baseTop;
+
+      // Letakkan halaman di atas flap dan badan amplop SEBELUM kertas bergerak.
+      // Ini mencegah bagian atas halaman tertutup/cropped oleh lapisan amplop.
       setPageInFront(true);
+      await wait(50);
+      if (cancelled) return;
+
+      // TAHAP 1: kertas ditarik keluar dari amplop. Seluruh sisi atas tetap berada
+      // di dalam viewport; transform-origin di atas menjaga tepi atas tidak terpotong.
       await pageControls.start({
         y: emergeY,
         scale: emergeScale,
-        transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
+        transition: { duration: 1.25, ease: [0.22, 1, 0.36, 1] },
       });
       if (cancelled) return;
 
-      // Zoom-out cepat dan halus dari halaman yang sedikit oversized ke ukuran final.
+      // TAHAP 2: setelah halaman keluar sepenuhnya, zoom-out ke ukuran yang pas
+      // dengan layar. Seluruh halaman tetap utuh dan terpusat.
       await pageControls.start({
         y: finalY,
-        scale: finalScale,
-        transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
+        scale: fitScale,
+        transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
       });
     };
 
@@ -88,7 +105,7 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
         {/* bagian dalam amplop yang terlihat saat flap terbuka */}
         <div className="absolute" style={{ ...BOX, clipPath: FLAP, background: "#350309" }} />
 
-        {/* Halaman doa keluar utuh, lalu zoom-out hingga pas dengan layar. */}
+        {/* Halaman doa: muncul di depan lapisan amplop, keluar utuh, lalu zoom-out. */}
         <motion.div
           className="absolute"
           animate={pageControls}
@@ -98,7 +115,7 @@ export function Cover({ opening, onOpen }: { opening: boolean; onOpen: () => voi
             top: `${PAGE_TOP * 100}%`,
             height: `${PAGE_HEIGHT * 100}%`,
             zIndex: pageInFront ? 60 : 0,
-            transformOrigin: "50% 50%",
+            transformOrigin: "50% 0%",
             background: "#fff",
             border: "1px solid rgba(104, 18, 35, 0.12)",
             boxShadow: pageInFront ? "0 12px 28px rgba(30, 0, 8, 0.18)" : "0 9px 22px rgba(30, 0, 8, 0.2)",

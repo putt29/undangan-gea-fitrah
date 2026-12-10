@@ -36,8 +36,8 @@ export function Invitation() {
       player.play().catch(() => {});
     }
     window.scrollTo(0, 0);
-    // Flap membuka, halaman doa keluar, lalu zoom-out selesai sebelum cover menghilang.
-    window.setTimeout(() => setShowCover(false), 3550);
+    // 1,9s flap + 50ms jeda lapisan + 1,25s halaman keluar + 0,9s zoom-out + buffer.
+    window.setTimeout(() => setShowCover(false), 4400);
   }, [phase]);
 
   const toggle = () => {
