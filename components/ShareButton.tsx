@@ -34,6 +34,7 @@ function buildInvitationMessage(url: string) {
     "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan turut mendoakan keberkahan bagi pernikahan kami.",
     "",
     "Semoga Allah SWT senantiasa melimpahkan rahmat dan keberkahan, serta menjadikan ikatan pernikahan ini keluarga yang sakinah, mawaddah, dan rahmah. Aamiin ya Rabbal ‘alamin.",
+    "",
     "بَارَكَ اللَّهُ لَكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ.",
     "",
     "Informasi lengkap mengenai acara dapat dilihat melalui tautan undangan berikut:",
@@ -45,7 +46,7 @@ function buildInvitationMessage(url: string) {
     "",
     "Dengan penuh rasa syukur,",
     "Gea & Fitrah",
-  ].join("\\n");
+  ].join("\n");
 }
 
 async function copyText(value: string) {
@@ -159,7 +160,7 @@ export function ShareButton() {
                   decoding="async"
                 />
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#9a6372]">Pratinjau pesan WhatsApp</p>
-                <pre className="whitespace-pre-wrap break-words rounded-2xl bg-[#fbeaf0] p-4 font-[inherit] text-sm leading-relaxed text-[#4a1520]">
+                <pre dir="auto" className="whitespace-pre-wrap break-words rounded-2xl bg-[#fbeaf0] p-4 text-left font-[inherit] text-sm leading-relaxed text-[#4a1520]">
                   {message}
                 </pre>
               </div>
