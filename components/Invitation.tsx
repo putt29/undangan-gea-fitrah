@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { invitation } from "@/lib/config";
 import { Cover } from "./Cover";
 import { MusicButton } from "./MusicButton";
+import { ShareButton } from "./ShareButton";
 import { Page } from "./Page";
 
 type Phase = "closed" | "opening" | "open";
@@ -40,10 +41,18 @@ export function Invitation() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <audio ref={audio} src={invitation.musicSrc} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <audio
+        ref={audio}
+        src={invitation.musicSrc}
+        loop
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
       <main className="paper" inert={phase !== "open"}>
         <Page />
       </main>
+      {phase === "open" && <ShareButton />}
       {phase !== "closed" && <MusicButton playing={playing} onToggle={toggle} />}
       <AnimatePresence onExitComplete={() => setPhase("open")}>
         {showCover && <Cover key="cover" opening={phase === "opening"} onOpen={open} />}
