@@ -18,9 +18,11 @@ function buildInvitationMessage(url: string) {
     .join("\n");
 
   return [
+    "Bismillahirrahmanirrahim.",
+    "",
     "Assalamu’alaikum warahmatullahi wabarakatuh.",
     "",
-    "Dengan penuh rasa syukur dan bahagia, kami mengundang Bapak/Ibu/Saudara/i untuk hadir serta memberikan doa restu pada pernikahan kami:",
+    "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir serta memberikan doa restu pada acara pernikahan kami:",
     "",
     `${invitation.bride} & ${invitation.groom}`,
     "",
@@ -29,18 +31,21 @@ function buildInvitationMessage(url: string) {
     `Tempat: ${invitation.location.name}`,
     invitation.location.address,
     "",
+    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan turut mendoakan keberkahan bagi pernikahan kami.",
+    "",
+    "Semoga Allah SWT senantiasa melimpahkan rahmat dan keberkahan, serta menjadikan ikatan pernikahan ini keluarga yang sakinah, mawaddah, dan rahmah. Aamiin ya Rabbal ‘alamin.",
+    "بَارَكَ اللَّهُ لَكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ.",
+    "",
     "Informasi lengkap mengenai acara dapat dilihat melalui tautan undangan berikut:",
     url,
     "",
-    "Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan menjadi bagian dari hari bahagia kami.",
-    "",
-    "Terima kasih atas doa dan restunya.",
+    "Jazakumullahu khairan katsiran atas perhatian, doa, dan restunya.",
     "",
     "Wassalamu’alaikum warahmatullahi wabarakatuh.",
     "",
-    "Salam hangat,",
+    "Dengan penuh rasa syukur,",
     "Gea & Fitrah",
-  ].join("\n");
+  ].join("\\n");
 }
 
 async function copyText(value: string) {
@@ -118,7 +123,7 @@ export function ShareButton() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="share-invitation-title"
-              className="w-full max-w-md overflow-hidden rounded-3xl border border-[#f4cbd8] bg-[#fffafc] text-[#4a1520] shadow-2xl"
+              className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-[#f4cbd8] bg-[#fffafc] text-[#4a1520] shadow-2xl"
               initial={{ opacity: 0, y: 28, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 18, scale: 0.98 }}
@@ -145,14 +150,21 @@ export function ShareButton() {
                 </button>
               </div>
 
-              <div className="max-h-[42vh] overflow-y-auto px-5 py-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#9a6372]">Pratinjau pesan</p>
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+                <img
+                  src="/img/share-name-card.webp"
+                  alt="Kartu nama Gea, putri dari Bapak Gunawan dan Ibu Rosalina, serta Fitrah, putra dari almarhum Bapak Pendi dan Ibu Yanih"
+                  className="mx-auto mb-4 block max-h-52 w-auto max-w-full object-contain"
+                  loading="eager"
+                  decoding="async"
+                />
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#9a6372]">Pratinjau pesan WhatsApp</p>
                 <pre className="whitespace-pre-wrap break-words rounded-2xl bg-[#fbeaf0] p-4 font-[inherit] text-sm leading-relaxed text-[#4a1520]">
                   {message}
                 </pre>
               </div>
 
-              <div className="grid gap-2 border-t border-[#f1d5de] p-5">
+              <div className="grid shrink-0 gap-2 border-t border-[#f1d5de] p-5">
                 <a
                   href={whatsappUrl}
                   target="_blank"
