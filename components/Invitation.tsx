@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { invitation } from "@/lib/config";
 import { Cover } from "./Cover";
 import { MusicButton } from "./MusicButton";
-import { InvitationDesign } from "./InvitationDesign";
+import { Page } from "./Page";
 
 type Phase = "closed" | "opening" | "open";
 
@@ -15,6 +15,7 @@ export function Invitation() {
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
 
+  // Halaman tidak bisa digulir selama amplop belum terbuka.
   useEffect(() => {
     document.documentElement.style.overflow = phase === "open" ? "" : "hidden";
     return () => {
@@ -25,40 +26,27 @@ export function Invitation() {
   const open = useCallback(() => {
     if (phase !== "closed") return;
     setPhase("opening");
-    const player = audio.current;
-    if (player) {
-      try {
-        player.currentTime = 0;
-      } catch {
-        // Jika metadata belum siap, audio tetap mulai dari awal saat diputar.
-      }
-      player.play().catch(() => {});
-    }
+    audio.current?.play().catch(() => {}); // dipanggil langsung dari interaksi pengguna
     window.scrollTo(0, 0);
+    window.setTimeout(() => setShowCover(false), 2200);
   }, [phase]);
 
-  const finishOpening = useCallback(() => {
-    setShowCover(false);
-  }, []);
-
   const toggle = () => {
-    const currentAudio = audio.current;
-    if (!currentAudio) return;
-    if (currentAudio.paused) currentAudio.play().catch(() => {});
-    else currentAudio.pause();
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => {});
+    else a.pause();
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <audio ref={audio} src={invitation.musicSrc} loop preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <audio ref={audio} src={invitation.musicSrc} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
       <main className="paper" inert={phase !== "open"}>
-        <InvitationDesign />
+        <Page />
       </main>
       {phase !== "closed" && <MusicButton playing={playing} onToggle={toggle} />}
       <AnimatePresence onExitComplete={() => setPhase("open")}>
-        {showCover && (
-          <Cover key="cover" opening={phase === "opening"} onOpen={open} onComplete={finishOpening} />
-        )}
+        {showCover && <Cover key="cover" opening={phase === "opening"} onOpen={open} />}
       </AnimatePresence>
     </MotionConfig>
   );

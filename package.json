@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "deploy:preview": "netlify deploy --remote --draft"
+    "lint": "eslint"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

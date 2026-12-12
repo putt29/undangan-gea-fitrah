@@ -6,7 +6,7 @@ import "@fontsource/cormorant-garamond/400-italic.css";
 import "./globals.css";
 
 const title = "The Wedding of Gea & Fitrah";
-const description = "Dengan penuh syukur, kami mengundang Anda di hari bahagia Gea Awaliatunnisa & Muhamad Fitrah Ramadhan.";
+const description = "Dengan penuh syukur, kami mengundang Anda di hari bahagia Gea Awaliatunnisa & M. Fitrah Ramadhan.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),

@@ -3,9 +3,30 @@
 Next.js (App Router) · React · TypeScript · Tailwind CSS · Motion for React · Supabase (khusus ucapan) · Vercel.
 Tidak ada halaman admin. Ucapan dikelola lewat dashboard Supabase.
 
-> **Versi sementara.** Cover (segel), bingkai Our Story, serta bagian Wedding Gift (alamat dan dua kartu rekening) masih memakai
-> desain lama. Desain Canva sudah direvisi, jadi bagian itu menunggu ekspor SVG dan PNG terbaru. Angka rekening pada gambar
-> kartu juga masih versi lama. Jangan dipakai sebagai versi final.
+## Memperbarui situs yang sudah online (GitHub + Vercel)
+
+1. Di komputer, buka folder proyek lama. Hapus isinya **kecuali** `.git`, `.env.local`, dan `node_modules`.
+2. Salin seluruh isi folder `undangan` dari zip ke folder proyek itu.
+3. Jalankan:
+   ```bash
+   npm install
+   npm run build          # opsional: memastikan tidak ada error sebelum diunggah
+   git add -A
+   git commit -m "Update undangan: desain terbaru, detik hitung mundur, lagu penuh dari awal"
+   git push origin main
+   ```
+4. Vercel otomatis membangun ulang setelah `git push`. Pantau di vercel.com → proyek → **Deployments**.
+
+Hanya mengganti lagu:
+
+```bash
+git add public/audio/satu-shaf-di-belakangku.mp3
+git commit -m "Ganti lagu undangan dengan versi penuh"
+git push origin main
+```
+
+Variabel environment di Vercel tidak perlu diubah. Kunci Supabase boleh tetap memakai nama lama `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+atau diganti ke nama baru `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dengan nilai yang sama (jika diganti, redeploy).
 
 ## Menjalankan di komputer
 
@@ -18,18 +39,6 @@ npm run dev                  # http://localhost:3000
 ```
 
 Pemeriksaan sebelum deploy: `npx tsc --noEmit`, `npm run lint`, `npm run build`.
-
-## Pratinjau di Netlify
-
-Untuk Deploy Preview yang terhubung ke pull request, push branch ke GitHub dan buka pull request ke `main`. Netlify membangun pratinjaunya dari GitHub.
-
-Untuk draf tanpa pull request, push commit yang ingin diuji ke repositori GitHub yang terhubung. Dari checkout commit tersebut, jalankan perintah ini dengan Netlify CLI yang sudah login dan mendukung `--remote`:
-
-```bash
-npm run deploy:preview -- --site weddding-gea-fitrah
-```
-
-Perintah ini membangun commit di Netlify, bukan file lokal yang belum di-commit atau di-push, dan tidak memublikasikannya ke situs produksi. Gunakan alur ini jika `netlify deploy` lokal gagal pada tahap `Uploading blobs` dengan `MissingBlobsEnvironmentError`: hasil build Next.js sudah dibuat, tetapi pengunggah lokal tidak memiliki konteks Netlify Blobs yang diperlukan.
 
 ## Panduan Supabase (khusus ucapan)
 
@@ -61,7 +70,7 @@ Keamanan: kunci publishable memang boleh publik. Pengunjung hanya bisa membaca d
 
 Catatan paket Free: project dijeda otomatis jika tidak ada aktivitas sekitar satu minggu. Kalau dijeda, ucapan gagal terkirim sampai project dipulihkan lewat tombol **Restore project** di dashboard. Sebelum hari-H, buka dashboard atau kirim satu ucapan uji untuk memastikan project aktif.
 
-## Panduan GitHub dan Vercel
+## Panduan GitHub dan Vercel (pertama kali)
 
 Vercel paket Hobby gratis untuk pemakaian pribadi dan non-komersial.
 
@@ -94,7 +103,7 @@ Vercel paket Hobby gratis untuk pemakaian pribadi dan non-komersial.
    Variabel `NEXT_PUBLIC_*` ikut tertanam saat build, jadi lanjutkan ke **Deployments**, klik menu titik tiga pada deploy terbaru, lalu **Redeploy**.
 7. Buka alamatnya di HP, buka amplop, dan kirim satu ucapan uji.
 8. Domain sendiri (opsional): **Settings → Domains → Add**, lalu ikuti petunjuk DNS yang ditampilkan.
-9. Setiap perubahan berikutnya: `git add .`, `git commit -m "..."`, `git push`. Vercel otomatis membangun ulang.
+9. Setiap perubahan berikutnya: lihat bagian "Memperbarui situs yang sudah online" di atas.
 
 ### C. Alternatif tanpa GitHub (Vercel CLI)
 
@@ -114,38 +123,43 @@ vercel --prod
 - "Ucapan gagal dikirim": `supabase/schema.sql` belum dijalankan, kunci salah, atau project Supabase sedang dijeda.
 - Build gagal di Vercel: buka log di halaman deploy, lalu jalankan `npm run build` di komputer untuk melihat pesan yang sama.
 - Pratinjau tautan di WhatsApp masih menampilkan localhost: `NEXT_PUBLIC_SITE_URL` belum diganti atau belum di-redeploy.
+- Peringatan hydration di console dev yang menyebut `bis_skin_checked` atau `bis_register` berasal dari ekstensi browser (misalnya Bitdefender), bukan dari kode.
 
 ## Lagu
 
-Lagu sudah dipotong: mulai dari jeda sebelum reff (reff masuk pada detik ke-8 berkas) sampai akhir lagu, dengan kemunculan awal dan akhir yang halus.
-Untuk memotong ulang dari berkas asli (reff asli masuk di menit 0:42, jeda sebelum reff di 0:40):
+Lagu adalah versi penuh dari awal sampai akhir (±5 menit 55 detik, 5,7 MB), dengan sisa hening di ujung akhir dipotong supaya pengulangannya mulus.
+Berkas ini baru diunduh setelah amplop dibuka. Untuk membuat ulang dari berkas asli:
 
 ```bash
-ffmpeg -ss 34.20 -to 355.25 -i asli.mp3 -af "afade=t=in:st=0:d=0.08,afade=t=out:st=320.8:d=0.25" -c:a libmp3lame -b:a 128k public/audio/satu-shaf-di-belakangku.mp3
+ffmpeg -i asli.mp3 -to 355.25 -af "afade=t=in:st=0:d=0.05,afade=t=out:st=355:d=0.25" -c:a libmp3lame -b:a 128k public/audio/satu-shaf-di-belakangku.mp3
 ```
 
-Ubah angka setelah `-ss` untuk menggeser titik awal. Ukuran berkas ±5 MB dan baru diunduh setelah amplop dibuka.
+Untuk memulai dari bagian sebelum reff saja, tambahkan `-ss 34.20` sebelum `-i` (reff masuk di menit 0:42).
 
 ## Cara desain Canva dipakai
 
-Bingkai, ornamen, renda, dan teks desain diambil langsung dari file SVG Canva (`public/img/v`, resolusi 4x), lengkap dengan posisi,
-ukuran, dan urutan tumpukannya, sehingga font dan bentuknya sama dengan Canva. Koordinatnya ada di `lib/layout.ts` (dibuat otomatis,
-satuan piksel desain lebar 360). Teks desain berupa gambar, tetapi tetap tersedia untuk pembaca layar lewat teks tersembunyi.
-Mengubah kata-kata pada teks desain berarti mengekspor ulang dari Canva.
+Seluruh halaman dibangun dari satu kanvas desain (lebar 360) berisi semua lapisan Canva pada urutan tumpukan aslinya: latar polos,
+gambar (bunga, amplop, kalender, foto, kartu), dan bagian vektor (bingkai, renda, teks) yang diambil langsung dari SVG Canva
+pada resolusi 4x, sehingga font dan bentuknya sama dengan Canva. Koordinatnya ada di `lib/layout.ts` (dibuat otomatis).
+Teks desain berupa gambar, tetapi tetap tersedia untuk pembaca layar dan mesin pencari lewat teks tersembunyi di `components/Page.tsx`.
+Mengubah desain atau kata-katanya berarti mengekspor ulang SVG dan PNG dari Canva, lalu aset dibuat ulang.
 
-Teks hidup (Cormorant Garamond): angka dan label hitung mundur, kolom ucapan, daftar ucapan, dan tombol salin rekening.
-Kalender adalah gambar asli dari desain.
+Teks hidup (Cormorant Garamond): angka hitung mundur, kolom ucapan, daftar ucapan, tombol "Salin no. rekening", dan tombol salin alamat.
 
 ## Mengubah data
 
-`lib/config.ts` berisi: tanggal dan jam mulai (hitung mundur ke 24 Desember 2026, 08.00 WIB), nomor rekening (untuk tombol salin),
-tautan Google Maps, dan lagu.
+`lib/config.ts` berisi: waktu hitung mundur (24 Desember 2026, 08.00 WIB), jadwal, nomor rekening (untuk tombol salin),
+teks alamat rumah (untuk tombol salin), tautan Google Maps, dan lagu. Tampilan teks tetap berasal dari gambar desain,
+jadi kalau angka rekening atau alamat berubah, ubah di Canva dan di `lib/config.ts`.
+
+Yang perlu dicek:
+
+1. **Rekening dan alamat** di `lib/config.ts` dibaca dari desain Canva. Pastikan sama persis dengan yang tampil di kartu.
+2. **Label alamat.** Pada desain, "Gea house" berisi alamat Majalengka dan "Fitrah house" berisi alamat Depok. Pastikan tidak tertukar.
 
 ## Struktur
 
-- `components/Cover.tsx`: amplop dan animasi pembukaan. `components/Invitation.tsx`: alur buka amplop, musik, urutan bagian.
-- `components/sections/*`: Opening, Hero, Countdown, CalendarSection, Story, Location, Gift, Wishes.
+- `components/Cover.tsx`: amplop dan animasi pembukaan. `components/Invitation.tsx`: alur buka amplop dan musik.
+- `components/Page.tsx`: seluruh halaman. `components/page/*`: kartu nama yang naik dari amplop, hitung mundur, tombol salin dan Maps, formulir ucapan, daftar ucapan.
 - `components/ui/stage.tsx`: penempatan lapisan memakai koordinat desain agar skalanya mengikuti lebar layar.
-- `lib/config.ts`, `lib/layout.ts`, `lib/supabase.ts`, `supabase/schema.sql`.
-
-Peringatan hydration di console dev yang menyebut `bis_skin_checked` atau `bis_register` berasal dari ekstensi browser (misalnya Bitdefender), bukan dari kode.
+- `lib/config.ts`, `lib/layout.ts`, `lib/supabase.ts`, `lib/wishes.ts`, `supabase/schema.sql`.

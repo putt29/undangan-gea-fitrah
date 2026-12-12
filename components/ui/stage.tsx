@@ -26,13 +26,17 @@ export function place(y0: number, H: number, x: number, y: number, w: number, h:
 
 type LProps = { it: Item; alt?: string; z?: number; fade?: boolean; sway?: number; priority?: boolean };
 
-/** Lapisan gambar dengan posisi, ukuran, putaran/cermin, dan urutan tumpukan persis seperti di desain. */
-export function L({ it, alt = "", z, fade, sway, priority }: LProps) {
+/** Latar polos pada bagian tertentu halaman (putih, peach, marun) sesuai urutan tumpukan di desain. */
+export function RectLayer({ x, y, w, h, color, z }: { x: number; y: number; w: number; h: number; color: string; z: number }) {
   const { y0, h: H } = useStage();
-  const m = it.m;
-  const transform = m && (m[0] !== 1 || m[1] !== 0 || m[2] !== 0 || m[3] !== 1) ? `matrix(${m.join(",")},0,0)` : undefined;
+  return <div className="layer" style={{ ...place(y0, H, x, y, w, h), background: color, zIndex: z }} />;
+}
+
+/** Lapisan gambar dengan posisi, ukuran, putaran/cermin, dan urutan tumpukan persis seperti di desain. */
+export function L({ it, alt = "", z, fade = it.fade, sway = it.sway, priority }: LProps) {
+  const { y0, h: H } = useStage();
   return (
-    <div className="layer" style={{ ...place(y0, H, it.x, it.y, it.w, it.h), zIndex: z ?? it.z, transform }}>
+    <div className="layer" style={{ ...place(y0, H, it.x, it.y, it.w, it.h), zIndex: z ?? it.z }}>
       <motion.div
         className="absolute inset-0"
         initial={fade ? { opacity: 0 } : false}
@@ -48,7 +52,7 @@ export function L({ it, alt = "", z, fade, sway, priority }: LProps) {
 }
 
 /** Kotak tak terlihat pada koordinat desain, untuk teks hidup, tautan, dan kolom isian di atas gambar. */
-export function Box({ x, y, w, h, z = 3000, style, children }: { x: number; y: number; w: number; h: number; z?: number; style?: CSSProperties; children?: ReactNode }) {
+export function Box({ x, y, w, h, z = 1000000, style, children }: { x: number; y: number; w: number; h: number; z?: number; style?: CSSProperties; children?: ReactNode }) {
   const { y0, h: H } = useStage();
   return (
     <div style={{ position: "absolute", ...place(y0, H, x, y, w, h), zIndex: z, ...style }}>
