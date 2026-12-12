@@ -87,15 +87,11 @@ export function ShareButton() {
 
   return (
     <>
-      <motion.button
+      <button
         type="button"
         onClick={showShareOptions}
         aria-label="Bagikan undangan"
         title="Bagikan undangan"
-        whileTap={{ scale: 0.9 }}
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.9 }}
         className="fixed z-40 grid h-12 w-12 place-items-center rounded-full border-2 border-[#ffe8f2] bg-[#640a0b] text-[#ffe8f2] shadow-lg"
         style={{
           top: "max(1rem, env(safe-area-inset-top))",
@@ -109,7 +105,7 @@ export function ShareButton() {
           <path d="m8.6 13.5 6.8 4" />
           <path d="m15.4 6.5-6.8 4" />
         </svg>
-      </motion.button>
+      </button>
 
       <AnimatePresence>
         {open && (
